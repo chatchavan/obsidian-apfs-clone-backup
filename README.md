@@ -4,7 +4,7 @@ An Obsidian plugin (macOS only) that makes dated copies of your vault without us
 
 It copies the vault with `cp -c`, which asks macOS for an APFS clone. Files that haven't changed share their disk space with the vault and with the other backups, so large attachments are stored only once. Each backup is a normal folder that you can open in Finder.
 
-> **This does not protect you from a failed, lost or stolen drive.** The backups are on the same volume as the vault. They help with accidental edits, deletions and sync mistakes. Keep another backup on a different drive.
+> **This does not protect you from a failed, lost or stolen drive.** The backups are on the same volume as the vault. They help with accidental edits, deletions and sync mistakes. Keep another backup on a different drive, for example with [Time Machine](#recommended-time-machine-setup).
 
 ## Requirements
 
@@ -31,6 +31,39 @@ Backups are named `<vault> YYYY-MM-DD_HHMMSS`. To restore something, copy it bac
 | Hours between backups | 24 | |
 | Days to keep | 30 | Older backups are **permanently deleted** after a successful backup. 0 keeps everything. |
 | Always keep at least | 3 | The newest backups are never deleted, whatever their age. |
+
+## Recommended Time Machine setup
+
+Let Time Machine back up the vault itself, and exclude the folder that holds the clones. The two then do different jobs:
+
+| Backup | Good for |
+| --- | --- |
+| Clones made by this plugin | Quickly undoing edits, deletions and sync mistakes |
+| Time Machine on another drive | A failed drive, or a lost or stolen Mac |
+
+Time Machine already keeps its own history of the vault, so backing up the clones adds little. It can also cost space: clones expand to full size on a Time Machine disk formatted as HFS+, and when you restore them from Time Machine.
+
+1. Create a folder used only for the clones, and exclude it from Time Machine. Don't use a folder that holds other backups, because those would be excluded too.
+
+   ```bash
+   mkdir -p "$HOME/Obsidian clones"
+   tmutil addexclusion "$HOME/Obsidian clones"
+   ```
+
+2. In the plugin's settings, set **Backup folder** to `~/Obsidian clones`.
+3. Check both folders, using the path of your own vault:
+
+   ```bash
+   tmutil isexcluded "$HOME/Obsidian clones" "/path/to/your/vault"
+   ```
+
+   The clones should show `[Excluded]` and the vault `[Included]`.
+
+4. With the Time Machine disk connected, run `tmutil latestbackup` and check that the date is recent. Terminal may need Full Disk Access for this.
+
+If the vault is in iCloud Drive, turn off **Optimize Mac Storage** or choose **Keep Downloaded** for the vault folder in Finder. Time Machine can't back up files that are only in iCloud.
+
+If you already have clones in another folder, move them to the new one in Finder. They keep sharing space as long as both folders are on the same volume.
 
 ## Good to know
 
