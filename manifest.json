@@ -1,0 +1,9 @@
+{
+	"id": "apfs-clone-backup",
+	"name": "APFS Clone Backup",
+	"version": "1.0.0",
+	"minAppVersion": "1.0.0",
+	"description": "Dated, space-saving copies of the vault using APFS clones (macOS only).",
+	"author": "Chat Wacharamanotham",
+	"isDesktopOnly": true
+}
